@@ -288,9 +288,9 @@ export default function SpinWheelModal({ isOpen, onClose, onUseCoupon, onShopCou
                 You Won {winningSegment.label}!
               </h4>
               <p className="text-xs text-amber-200 mt-0.5">
-                {winningSegment.rewardType === 'cash'
-                  ? `₹${winningSegment.amount} Cash directly added to your Wallet!`
-                  : `🎉 ${winningSegment.amount}% OFF coupon automatically active at checkout!`}
+                {winningSegment.rewardType === 'coins'
+                  ? `${winningSegment.amount} Shopping Coins added to your Wallet!`
+                  : `${winningSegment.amount}% OFF coupon automatically active at checkout!`}
               </p>
 
               <div className="mt-3 flex gap-2">

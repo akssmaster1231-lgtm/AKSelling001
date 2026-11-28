@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { ChevronRight, Gift, Calendar, Trophy, ShoppingBag, Zap, Sparkles } from 'lucide-react';
-import { products as fallbackProducts, getAllCategories, fetchProducts, formatPrice, deduplicateProducts, banners as defaultBanners } from '@/data';
+import { products as fallbackProducts, getAllCategories, fetchProducts, formatPrice, deduplicateProducts, DisplayDeduplicator, banners as defaultBanners } from '@/data';
 import { subscribeProducts, getCachedProducts, subscribeCategories } from '@/firebase';
 import { fetchBanners } from '@/banner-api';
 import { useI18n } from '@/i18n';
@@ -12,7 +12,6 @@ import { CottonShowcaseBox, StreetwearShowcaseBox, PrintingShowcaseBox } from '@
 import BannerCarousel from '@/components/BannerCarousel';
 import UrgencyTimerBar from '@/components/UrgencyTimerBar';
 import CustomApparelStudioModal from '@/components/custom-studio/CustomApparelStudioModal';
-import Diwali3DShowcaseCard from '@/components/diwali/Diwali3DShowcaseCard';
 
 interface HomePageProps {
   searchQuery: string;
@@ -135,83 +134,92 @@ export default function HomePage({
     freshDropsProducts,
     trendingProducts,
     streetwearShowcaseProducts,
+    printingShowcaseProducts,
     categoryShelves,
     exploreCatalogProducts,
   } = useMemo(() => {
-    // Helper to always ensure at least targetCount (4) unique products per section
-    const getPaddedSelection = (primaryList: Product[], targetCount = 4): Product[] => {
-      if (allProducts.length === 0) return [];
-      const result: Product[] = [];
-      const seenIds = new Set<string>();
+    if (allProducts.length === 0) {
+      return {
+        flashDropProducts: [],
+        cottonShowcaseProducts: [],
+        freshDropsProducts: [],
+        trendingProducts: [],
+        streetwearShowcaseProducts: [],
+        printingShowcaseProducts: [],
+        categoryShelves: [],
+        exploreCatalogProducts: [],
+      };
+    }
 
-      for (const p of primaryList) {
-        if (!seenIds.has(p.id)) {
-          seenIds.add(p.id);
-          result.push(p);
-          if (result.length >= targetCount) break;
-        }
-      }
+    const dedup = new DisplayDeduplicator();
+    const totalCount = allProducts.length;
 
-      if (result.length < targetCount) {
-        for (const p of allProducts) {
-          if (!seenIds.has(p.id)) {
-            seenIds.add(p.id);
-            result.push(p);
-            if (result.length >= targetCount) break;
-          }
-        }
-      }
+    // Small catalog (1-3 items): display cleanly in a single box on one line without splitting
+    if (totalCount <= 3) {
+      const singleLineItems = dedup.filterAndMark(allProducts);
+      return {
+        flashDropProducts: [],
+        cottonShowcaseProducts: [],
+        freshDropsProducts: singleLineItems,
+        trendingProducts: [],
+        streetwearShowcaseProducts: [],
+        printingShowcaseProducts: [],
+        categoryShelves: [],
+        exploreCatalogProducts: [],
+      };
+    }
 
-      // Guarantee at least targetCount (4) products in the box
-      const pool = primaryList.length > 0 ? primaryList : allProducts;
-      let padIdx = 0;
-      while (result.length < targetCount && pool.length > 0) {
-        const item = pool[padIdx % pool.length];
-        result.push({
-          ...item,
-          id: `${item.id}-shelfpad-${result.length}`,
-        });
-        padIdx++;
-      }
+    // Balanced box limit so all uploaded products spread cleanly across themed boxes without repeating
+    const perBoxLimit = totalCount <= 8 ? 2 : totalCount <= 16 ? 3 : totalCount <= 24 ? 4 : 6;
 
-      return result;
-    };
+    // 1. Flash Drop (Highest discount deals first)
+    const flashPool = [...allProducts]
+      .filter(p => (p.discount && p.discount >= 20) || p.price <= 599)
+      .sort((a, b) => (b.discount || 0) - (a.discount || 0));
+    const flash = dedup.filterAndMark(flashPool, perBoxLimit);
 
-    // 1. Limited Flash Drop (Always exactly 4 products for 2x2 grid)
-    const flashPool = allProducts.filter(p => (p.discount && p.discount >= 20) || p.price <= 599);
-    const flash = getPaddedSelection(flashPool.length > 0 ? flashPool : allProducts, 4);
-
-    // 2. Pure 180 GSM Bio-Wash Cotton Showcase (Always 4 products)
+    // 2. Pure 180 GSM Bio-Wash Cotton Showcase (Remaining unique cotton products)
     const cottonPool = allProducts.filter(p =>
       p.fabric?.toLowerCase().includes('cotton') ||
       p.fabric?.toLowerCase().includes('180') ||
       p.title?.toLowerCase().includes('cotton') ||
       p.tags?.some(t => t.toLowerCase().includes('cotton'))
     );
-    const cotton = getPaddedSelection(cottonPool.length > 0 ? cottonPool : allProducts, 4);
+    const cotton = dedup.filterAndMark(cottonPool, perBoxLimit);
 
-    // 3. Fresh Drops & New Arrivals (Always 4 products)
-    const freshReversed = [...allProducts].reverse();
-    const fresh = getPaddedSelection(freshReversed, 4);
-
-    // 4. Trending Products (Always 4 products)
-    const sortedPool = [...allProducts].sort((a, b) => (b.ratingCount || 0) - (a.ratingCount || 0));
-    const trending = getPaddedSelection(sortedPool, 4);
-
-    // 5. Streetwear Luxe Showcase (Always 4 products)
+    // 3. Streetwear Luxe • Heavy 240+ GSM Showcase (Remaining unique streetwear/oversized products)
     const streetwearPool = allProducts.filter(p =>
       p.title?.toLowerCase().includes('oversized') ||
       p.title?.toLowerCase().includes('heavy') ||
       p.fitType?.toLowerCase().includes('oversized') ||
-      p.description?.toLowerCase().includes('streetwear')
+      p.description?.toLowerCase().includes('streetwear') ||
+      p.category?.toLowerCase() === 'apparel-manufacturing'
     );
-    const streetwear = getPaddedSelection(streetwearPool.length > 0 ? streetwearPool : allProducts, 4);
+    const streetwear = dedup.filterAndMark(streetwearPool, perBoxLimit);
 
-    // 6. Category Shelves (Each shelf gets 4 products)
+    // 4. Factory DTF & Screen Printing Hub (Remaining unique print/graphic products)
+    const printPool = allProducts.filter(p =>
+      Boolean(p.printDesign) ||
+      p.title?.toLowerCase().includes('print') ||
+      p.title?.toLowerCase().includes('graphic') ||
+      p.description?.toLowerCase().includes('dtf') ||
+      p.tags?.some(t => t.toLowerCase().includes('print') || t.toLowerCase().includes('dtf') || t.toLowerCase().includes('graphic'))
+    );
+    const printing = dedup.filterAndMark(printPool, perBoxLimit);
+
+    // 5. Fresh Drops & New Arrivals (Remaining newest products)
+    const freshReversed = [...allProducts].reverse();
+    const fresh = dedup.filterAndMark(freshReversed, perBoxLimit);
+
+    // 6. Trending Products (Remaining top-rated/popular products)
+    const sortedPool = [...allProducts].sort((a, b) => (b.ratingCount || 0) - (a.ratingCount || 0));
+    const trending = dedup.filterAndMark(sortedPool, perBoxLimit);
+
+    // 7. Category Shelves (Strictly matching unassigned products only, no padding)
     const shelves: { category: Category; products: Product[] }[] = [];
     for (const cat of activeCategories) {
       if (cat.id === 'all') continue;
-      const catRemaining = allProducts.filter(p => {
+      const catMatches = allProducts.filter(p => {
         const pCat = (p.category || '').toLowerCase().trim();
         const cId = cat.id.toLowerCase().trim();
         const cName = cat.name.toLowerCase().trim();
@@ -223,7 +231,7 @@ export default function HomePage({
         );
       });
 
-      const shelfProds = getPaddedSelection(catRemaining, 4);
+      const shelfProds = dedup.filterAndMark(catMatches, perBoxLimit);
       if (shelfProds.length > 0) {
         shelves.push({
           category: cat,
@@ -232,8 +240,8 @@ export default function HomePage({
       }
     }
 
-    // 7. Explore Catalog - Ensure all products are prominently accessible
-    const exploreList = allProducts;
+    // 8. Best of AKSelling - Guarantee every single remaining uploaded product appears in a box
+    const exploreList = dedup.filterAndMark(allProducts);
 
     return {
       flashDropProducts: flash,
@@ -241,6 +249,7 @@ export default function HomePage({
       freshDropsProducts: fresh,
       trendingProducts: trending,
       streetwearShowcaseProducts: streetwear,
+      printingShowcaseProducts: printing,
       categoryShelves: shelves,
       exploreCatalogProducts: exploreList,
     };
@@ -350,14 +359,6 @@ export default function HomePage({
 
   return (
     <div className="pb-4 w-full overflow-x-hidden touch-scroll-container">
-      {/* 🪔 3D DIWALI SHOWCASE VIDEO WALL & CRACKER LAUNCHER 🪔 */}
-      <div className="px-3 pt-3">
-        <Diwali3DShowcaseCard
-          onExploreFestiveDeals={onNavigateDeals}
-          onOpenCustomStudio={() => setShowCustomStudio(true)}
-        />
-      </div>
-
       {/* High-Quality Promotional Banners & Posters (Official AKSelling Carousel) */}
       <div className="px-3 pt-3">
         <BannerCarousel banners={bannersList} onBannerClick={handleBannerClick} />
@@ -569,7 +570,7 @@ export default function HomePage({
                         <h2 className="text-sm sm:text-base font-black text-slate-900 leading-tight">
                           Fresh Drops & New Arrivals
                         </h2>
-                        <span className="bg-rose-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase tracking-wider animate-pulse">
+                        <span className="bg-rose-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full uppercase tracking-wider">
                           NEW
                         </span>
                       </div>
@@ -680,12 +681,14 @@ export default function HomePage({
           ))}
 
           {/* BOTTOM SECTION: Factory DTF & Screen Printing Hub */}
-          <div className="mt-4 px-3">
-            <PrintingShowcaseBox
-              products={allProducts}
-              onProductClick={onProductClick}
-            />
-          </div>
+          {printingShowcaseProducts.length > 0 && (
+            <div className="mt-4 px-3">
+              <PrintingShowcaseBox
+                products={printingShowcaseProducts}
+                onProductClick={onProductClick}
+              />
+            </div>
+          )}
 
           {/* Full Catalog / Best of AKSelling - Remaining Unshown Products */}
           {exploreCatalogProducts.length > 0 && (
@@ -716,9 +719,11 @@ export default function HomePage({
                     View All <ChevronRight size={14} />
                   </button>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5 sm:gap-3 p-3">
+                <div className="flex gap-3 overflow-x-auto no-scrollbar horizontal-shelf-row p-3">
                   {exploreCatalogProducts.map(p => (
-                    <ProductCard key={`all-grid-${p.id}`} product={p} onClick={() => onProductClick(p)} />
+                    <div key={`all-grid-${p.id}`} className="shrink-0 w-36 sm:w-44">
+                      <ProductCard product={p} onClick={() => onProductClick(p)} />
+                    </div>
                   ))}
                 </div>
               </div>

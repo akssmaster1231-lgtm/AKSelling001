@@ -399,11 +399,11 @@ export function getAllCategories(): Category[] {
 export const banners: Banner[] = [
   {
     id: 'b1',
-    title: '🪔 SHUBH DEEPAVALI • BIG DIWALI DHAMAKA 80% OFF',
-    subtitle: 'Flat 20% Extra with Code SHUBHLAXMI • Free Diwali Gift Box on Every Order • Pure Combed Cotton from ₹299',
-    cta: 'Claim Diwali Deal 🪔',
-    image: 'https://images.unsplash.com/photo-1605647540924-852290f6b0d5?auto=format&fit=crop&w=1200&q=80',
-    gradient: 'from-amber-600 via-orange-600 to-rose-900',
+    title: 'NEW ARRIVALS • PURE 180 GSM COTTON TEES',
+    subtitle: 'Factory Direct Prices • Custom 50+ Fonts Studio & Virtual Try-On • Cash on Delivery Available',
+    cta: 'Shop Collection',
+    image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1200&q=80',
+    gradient: 'from-slate-900 via-[#1b365d] to-slate-950',
   },
   {
     id: 'b2',

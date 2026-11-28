@@ -13,6 +13,7 @@ import { db, isFirebaseConfigured } from '@/firebase';
 import type { WalletTransaction, WithdrawalFormData, WithdrawalRequest } from '@/types/wallet';
 import {
   MAX_WALLET_ACCUMULATION_CAP,
+  MIN_WITHDRAWAL_AMOUNT,
   calculateOrderCashback,
   MILESTONE_CELEBRATION_MESSAGE,
   SIGNUP_BONUS_FLAT,

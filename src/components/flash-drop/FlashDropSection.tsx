@@ -47,8 +47,7 @@ export default function FlashDropSection({
   onProductClick,
   onNavigateDeals,
 }: FlashDropSectionProps) {
-  // Flash drop showcase products (up to 4 products)
-  const flashProducts = React.useMemo(() => products.slice(0, 4), [products]);
+  const flashProducts = React.useMemo(() => products || [], [products]);
   if (flashProducts.length === 0) return null;
 
   return (
@@ -68,12 +67,12 @@ export default function FlashDropSection({
                 <h3 className="text-sm sm:text-base font-black tracking-tight text-white uppercase">
                   Flash Drop • 1-Hour Rush
                 </h3>
-                <span className="bg-red-600 text-white text-[9px] font-black px-1.5 py-0.2 rounded-full animate-pulse">
-                  ENDS SOON
+                <span className="bg-red-600 text-white text-[9px] font-black px-1.5 py-0.2 rounded-full">
+                  LIVE
                 </span>
               </div>
               <p className="text-[11px] text-amber-300 font-medium">
-                Extra 20% off auto-applied at checkout
+                Top flash deals • {flashProducts.length} {flashProducts.length === 1 ? 'item' : 'items'}
               </p>
             </div>
           </div>
@@ -82,24 +81,25 @@ export default function FlashDropSection({
           <FlashCountdownClock />
         </div>
 
-        {/* Flash Drop Products Shelf */}
-        <div className="grid grid-cols-2 gap-2.5 relative z-10">
+        {/* Flash Drop Products Shelf (Single Horizontal Line) */}
+        <div className="flex gap-2.5 sm:gap-3 overflow-x-auto no-scrollbar horizontal-shelf-row relative z-10 pb-1">
           {flashProducts.map((p) => {
             const flashPrice = Math.round(p.price * 0.85);
             return (
               <div
                 key={`flash-${p.id}`}
                 onClick={() => onProductClick(p)}
-                className="bg-white/10 hover:bg-white/15 backdrop-blur-md rounded-xl p-2 border border-white/10 flex flex-col justify-between cursor-pointer transition-all active:scale-[0.98] group"
+                className="w-36 sm:w-44 shrink-0 bg-white/10 hover:bg-white/15 backdrop-blur-md rounded-xl p-2 border border-white/10 flex flex-col justify-between cursor-pointer transition-all active:scale-[0.98] group"
               >
                 <div className="relative aspect-square rounded-lg overflow-hidden bg-slate-900 mb-1.5">
                   <img
-                    src={p.image}
+                    src={p.image || p.imageUrl || (Array.isArray(p.images) ? p.images[0] : '')}
                     alt={p.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    loading="lazy"
                   />
                   <span className="absolute top-1 left-1 bg-red-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded shadow-sm">
-                    ⚡ {p.discount + 10}% OFF
+                    ⚡ {(p.discount || 0) + 10}% OFF
                   </span>
                 </div>
 

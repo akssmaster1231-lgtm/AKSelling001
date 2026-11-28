@@ -913,12 +913,12 @@ export default function CustomApparelStudioModal({
           : 'Regular Half Sleeve',
       fitType: selectedVariant.fitDescription,
       printDesign: `Custom DTF 300DPI: "${customText}" (${selectedFont.name})${canvaGraphicTitle ? ` + ${canvaGraphicTitle}` : ''} - Sharir Par Fit Inspected & Approved`,
+      description: `Custom printed ${selectedVariant.name} (${selectedVariant.gsm} ${selectedVariant.fabric}) featuring "${customText}" in ${selectedFont.name} font with 300 DPI DTF print.`,
       images: [onBodyMockupUrl, printDataUrl],
       colors: [selectedGarment.name],
       sizes: ['S', 'M', 'L', 'XL', 'XXL'],
       inStock: true,
       delivery: 'Free Express Delivery (Dispatches in 24 hrs)',
-      deliveryFee: 0,
     };
 
     if (onBuyCustomTshirt) {

@@ -27,10 +27,9 @@ export default function HeaderLocationWidget() {
             city: addr.city,
             state: addr.state,
             district: addr.city,
-            officeName: addr.street || addr.city,
-            deliveryAvailable: true,
-            codAvailable: true,
-            estimatedDays: 2,
+            country: 'India',
+            isDeliverable: true,
+            area: addr.street || addr.city,
           };
           setLocation(customInfo);
           setStoredDeliveryLocation(customInfo);

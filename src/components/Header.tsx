@@ -215,9 +215,6 @@ export default function Header({
                     alt="AKSelling"
                     className="w-8 h-8 rounded-lg object-contain bg-slate-950 border border-amber-400/50 shadow-xs group-hover:border-amber-300 transition-all shrink-0"
                   />
-                  <span className="absolute -top-1.5 -right-1.5 text-xs drop-shadow-md select-none animate-bounce" style={{ animationDuration: '2.5s' }}>
-                    🪔
-                  </span>
                 </div>
                 <div className="flex flex-col leading-tight">
                   <span className="text-base font-black text-white tracking-tight drop-shadow-xs flex items-center gap-0.5">
@@ -247,7 +244,7 @@ export default function Header({
                   {unreadCount > 0 && (
                     <span
                       id="header-notification-badge"
-                      className="absolute -top-0.5 right-0 bg-amber-400 text-slate-950 text-[10px] font-black rounded-full min-w-[17px] h-[17px] flex items-center justify-center px-0.5 shadow-md ring-1 ring-slate-900 pointer-events-none animate-pulse"
+                      className="absolute -top-0.5 right-0 bg-amber-400 text-slate-950 text-[10px] font-black rounded-full min-w-[17px] h-[17px] flex items-center justify-center px-0.5 shadow-md ring-1 ring-slate-900 pointer-events-none"
                     >
                       {unreadCount > 9 ? '9+' : unreadCount}
                     </span>

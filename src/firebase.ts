@@ -1277,8 +1277,12 @@ export function subscribeBanners(callback: (banners: Banner[]) => void): () => v
               });
             }
           });
-          list.sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
-          callback(list);
+          const cleaned = list
+            .filter(b => !/diwali|deepavali|shubhlaxmi|1605647540924|🪔/i.test(`${b.title} ${b.subtitle} ${b.cta} ${b.image}`))
+            .sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
+          if (cleaned.length > 0) {
+            callback(cleaned);
+          }
         } else {
           // If empty, fetch from server API
           fetch('/api/banners')

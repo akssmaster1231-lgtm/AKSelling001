@@ -6,6 +6,28 @@ import './index.css';
 
 // Permanent safety shield against benign iframe-specific and non-breaking runtime errors
 if (typeof window !== 'undefined') {
+  // Clean up any leftover Diwali overlay/sound/coupon/banner caches from browser storage
+  try {
+    localStorage.removeItem('akselling_diwali_overlay');
+    localStorage.removeItem('akselling_diwali_sound');
+    localStorage.removeItem('akselling_diwali_applied_coupon');
+    const cachedBannersRaw = localStorage.getItem('akselling_master_banners');
+    if (cachedBannersRaw && /diwali|deepavali|shubhlaxmi|1605647540924|🪔/i.test(cachedBannersRaw)) {
+      const parsed = JSON.parse(cachedBannersRaw);
+      if (Array.isArray(parsed)) {
+        const cleaned = parsed.filter(
+          (b: { title?: string; subtitle?: string; cta?: string; image?: string }) =>
+            !/diwali|deepavali|shubhlaxmi|1605647540924|🪔/i.test(
+              `${b?.title || ''} ${b?.subtitle || ''} ${b?.cta || ''} ${b?.image || ''}`
+            )
+        );
+        localStorage.setItem('akselling_master_banners', JSON.stringify(cleaned));
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+
   // Suppress benign iframe, network fallback, and environmental notices from inflating error/warning badges
   const shouldSuppress = (msg: string): boolean => {
     const lower = (msg || '').toLowerCase();

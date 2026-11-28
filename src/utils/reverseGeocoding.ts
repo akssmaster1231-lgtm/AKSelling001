@@ -214,14 +214,15 @@ export async function searchLocationsOpenStreetMap(
       if (Array.isArray(list)) {
         return list.map((item: Record<string, unknown>) => {
           const addr = (item.address as Record<string, string>) || {};
-          const title =
+          const title = String(
             addr.road ||
             addr.suburb ||
             addr.neighbourhood ||
             addr.amenity ||
             addr.building ||
             item.name ||
-            cleanQ;
+            cleanQ
+          );
 
           const subtitleParts: string[] = [];
           if (addr.city || addr.town || addr.village) {
@@ -230,14 +231,14 @@ export async function searchLocationsOpenStreetMap(
           if (addr.state) subtitleParts.push(addr.state);
           if (addr.postcode) subtitleParts.push(addr.postcode);
 
-          const subtitle = subtitleParts.join(', ') || item.display_name;
+          const subtitle = subtitleParts.join(', ') || String(item.display_name || '');
 
           return {
             id: String(item.place_id || Math.random()),
             title,
             subtitle,
-            lat: parseFloat(item.lat),
-            lng: parseFloat(item.lon),
+            lat: parseFloat(String(item.lat || '0')),
+            lng: parseFloat(String(item.lon || '0')),
             pincode: (addr.postcode || '').replace(/\D/g, '').slice(0, 6),
             city: addr.city || addr.town || addr.village || '',
             state: addr.state || '',

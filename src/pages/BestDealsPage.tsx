@@ -4,6 +4,7 @@ import { subscribeProducts, getCachedProducts } from '@/firebase';
 import { fetchProducts, products as fallbackProducts, deduplicateProducts } from '@/data';
 import ProductCard, { ProductCardSkeleton } from '@/components/ProductCard';
 import { updateDynamicSeo } from '@/components/seo/SeoHeadManager';
+import type { Product } from '@/types';
 
 interface BestDealsPageProps {
   onProductClick: (product: Product) => void;

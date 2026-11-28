@@ -14,17 +14,25 @@ const STORAGE_KEY = 'akselling_master_banners';
 // In-memory cache for ultra-resilience against localStorage QuotaExceeded errors
 let inMemoryBanners: MasterBanner[] | null = null;
 
+const DIWALI_BANNER_REGEX = /diwali|deepavali|shubhlaxmi|1605647540924|🪔/i;
+
+function isLegacyFestiveBanner(b: Partial<MasterBanner> | null | undefined): boolean {
+  if (!b) return false;
+  return DIWALI_BANNER_REGEX.test(`${b.title || ''} ${b.subtitle || ''} ${b.cta || ''} ${b.image || ''}`);
+}
+
 function getLocalBanners(): MasterBanner[] {
   if (inMemoryBanners && inMemoryBanners.length > 0) {
-    return inMemoryBanners;
+    return inMemoryBanners.filter(b => !isLegacyFestiveBanner(b));
   }
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed) && parsed.length > 0) {
-      inMemoryBanners = parsed;
-      return parsed;
+      const cleaned = parsed.filter((b: MasterBanner) => !isLegacyFestiveBanner(b));
+      inMemoryBanners = cleaned;
+      return cleaned;
     }
   } catch {
     // ignore
@@ -120,7 +128,9 @@ export async function fetchAllMasterBanners(): Promise<MasterBanner[]> {
     });
   }
 
-  const result = Array.from(mergedMap.values()).sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
+  const result = Array.from(mergedMap.values())
+    .filter(b => !isLegacyFestiveBanner(b))
+    .sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
   saveLocalMasterBanners(result);
   return result;
 }

@@ -39,7 +39,7 @@ export const UrgencyTimerBar: React.FC<UrgencyTimerBarProps> = ({
     return (
       <div className={`bg-gradient-to-r from-amber-500/10 via-orange-500/15 to-red-500/10 border border-orange-200/80 rounded-xl px-3 py-2 flex items-center justify-between text-xs ${className}`}>
         <div className="flex items-center gap-1.5 font-bold text-orange-950">
-          <Clock size={14} className="text-orange-600 animate-spin shrink-0" style={{ animationDuration: '6s' }} />
+          <Clock size={14} className="text-orange-600 shrink-0" />
           <span>Special Deal Ends in:</span>
         </div>
         <div className="flex items-center gap-1 font-mono font-black text-slate-900 bg-white/90 border border-orange-200 px-2 py-0.5 rounded-lg shadow-2xs">
@@ -47,7 +47,7 @@ export const UrgencyTimerBar: React.FC<UrgencyTimerBarProps> = ({
           <span className="text-slate-400">:</span>
           <span className="text-orange-600">{pad(minutes)}m</span>
           <span className="text-slate-400">:</span>
-          <span className="text-red-600 animate-pulse">{pad(seconds)}s</span>
+          <span className="text-red-600">{pad(seconds)}s</span>
         </div>
       </div>
     );
@@ -57,7 +57,7 @@ export const UrgencyTimerBar: React.FC<UrgencyTimerBarProps> = ({
     return (
       <div className={`bg-amber-400 text-slate-950 px-3 py-1.5 flex items-center justify-between text-xs font-black ${className}`}>
         <div className="flex items-center gap-1.5 truncate">
-          <span className="animate-pulse">⚡</span>
+          <span>⚡</span>
           <span className="uppercase tracking-wider text-[11px]">FLASHSALE LIVE: EXTRA ₹50 OFF VIA WALLET</span>
         </div>
         <div className="flex items-center gap-1 font-mono shrink-0 bg-slate-950 text-amber-300 px-2 py-0.5 rounded">
